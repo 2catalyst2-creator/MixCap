@@ -237,7 +237,7 @@
           </div>
         </div>
 
-        <!-- Freunde, Profil & Geräte-Sync -->
+        <!-- Kapsel-Wechsler & Profil -->
         <div class="flex items-center gap-1.5 shrink-0">
           <button type="button" onclick="openCapsuleOverview()" title="Kapseln wechseln oder Code teilen" class="px-2.5 py-2 rounded-lg bg-deck-elevated hover:bg-deck-border active:scale-95 border border-deck-hairline font-mono text-[10px] text-deck-mustard transition flex items-center gap-1 shrink-0">
             <span>⇄</span>
@@ -642,7 +642,7 @@
       </div>
     </div>
 
-    <!-- MODAL 2: PROFIL, FREUNDE, CLOUD-SLOT & GERÄTE-EXPORT/IMPORT -->
+    <!-- MODAL 2: PROFIL, FREUNDE, CLOUD-SYNC & GERÄTE-EXPORT/IMPORT -->
     <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
       <div class="w-full max-w-[380px] max-h-[88vh] overflow-y-auto no-scrollbar rounded-2xl bg-deck-card border border-deck-hairline p-4 space-y-4 shadow-2xl animate-fade-in">
         <div class="flex items-center justify-between">
@@ -651,6 +651,76 @@
         </div>
 
         <!-- EIGENES PROFIL -->
+        <div class="p-3 rounded-xl bg-deck-shell border border-deck-border flex items-center gap-3">
+          <img id="app-icon-preview" src="" alt="App Icon" class="w-12 h-12 rounded-2xl border border-white/15 shrink-0 shadow-lg" />
+          <div class="flex-1 min-w-0 space-y-1.5">
+            <label for="user-handle-input" class="block text-[10px] font-mono uppercase text-deck-muted">Dein Name im Feed</label>
+            <div class="flex gap-1.5">
+              <input id="user-handle-input" type="text" maxlength="16" placeholder="Du" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-deck-card border border-deck-hairline text-xs font-bold text-deck-paper focus:outline-none focus:border-deck-paper" />
+              <button type="button" onclick="saveUserProfileHandle()" class="px-3 py-1.5 rounded-lg bg-deck-paper text-deck-bg font-mono text-[10px] font-bold shrink-0 active:scale-95 transition">
+                OK
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CLOUD-SYNC STATUS -->
+        <div class="p-3 rounded-xl bg-deck-shell border border-deck-border space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-deck-teal">Kapsel Cloud-Sync</span>
+            <span id="cloud-mode-badge" class="px-1.5 py-0.5 rounded bg-deck-elevated border border-deck-hairline font-mono text-[9px] text-deck-muted">INIT</span>
+          </div>
+          <p id="cloud-mode-desc" class="text-[10px] text-deck-muted leading-relaxed break-words">
+            Synchronisiert Drops, Notizen und Stempel über deine Kapsel.
+          </p>
+          <button type="button" onclick="manualCloudResync()" class="w-full py-2 px-3 rounded-lg bg-deck-elevated hover:bg-deck-border text-deck-paper font-mono text-[10px] font-bold uppercase border border-deck-hairline active:scale-95 transition">
+            Jetzt mit Cloud abgleichen
+          </button>
+        </div>
+
+        <!-- ECHTE FREUNDE HINZUFÜGEN -->
+        <div class="p-3 rounded-xl bg-deck-shell border border-deck-border space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-deck-mustard">Freunde im Kreis</span>
+            <span id="modal-friends-count" class="text-[10px] font-mono text-deck-muted">0</span>
+          </div>
+
+          <form onsubmit="addFriendToCircle(event)" class="flex gap-1.5">
+            <input
+              id="new-friend-name-input"
+              type="text"
+              maxlength="18"
+              placeholder="Name oder @Handle..."
+              class="flex-1 min-w-0 px-2.5 py-2 rounded-lg bg-deck-card border border-deck-hairline text-xs text-deck-paper placeholder-deck-muted focus:outline-none focus:border-deck-paper"
+            />
+            <button type="submit" class="px-3 py-2 rounded-lg bg-deck-elevated hover:bg-deck-border text-deck-paper font-mono text-[10px] font-bold border border-deck-hairline shrink-0 active:scale-95 transition">
+              + ADD
+            </button>
+          </form>
+
+          <div id="friends-list-container" class="space-y-1.5 max-h-32 overflow-y-auto no-scrollbar"></div>
+        </div>
+
+        <!-- GERÄTE-WECHSEL / KAPSEL-DATEI EXPORT & IMPORT -->
+        <div class="p-3 rounded-xl bg-deck-shell border border-deck-border space-y-2">
+          <span class="block text-[10px] font-mono font-bold uppercase tracking-wider text-deck-teal">Kapsel-Datei Export & Import</span>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="exportCapsuleJson()" class="py-2.5 px-2.5 rounded-lg bg-deck-paper text-deck-bg font-mono text-[10px] font-bold uppercase active:scale-95 transition">
+              Exportieren
+            </button>
+            <label class="py-2.5 px-2.5 rounded-lg bg-deck-elevated hover:bg-deck-border text-deck-paper font-mono text-[10px] font-bold uppercase border border-deck-hairline text-center cursor-pointer active:scale-95 transition">
+              Importieren
+              <input type="file" accept=".json,application/json" class="hidden" onchange="importCapsuleJson(event)" />
+            </label>
+          </div>
+        </div>
+
+        <button type="button" onclick="closeProfileModal()" class="w-full py-2.5 px-4 rounded-xl bg-deck-elevated text-deck-paper font-mono text-xs border border-deck-border">
+          Schließen
+        </button>
+      </div>
+    </div>
+
     <!-- MODAL 3: KAPSEL-ÜBERSICHT, ERSTELLEN & PER CODE EINLADEN -->
     <div id="capsule-overview-modal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
       <div class="w-full max-w-[390px] max-h-[90vh] overflow-y-auto no-scrollbar rounded-2xl bg-deck-card border border-deck-hairline p-4 space-y-4 shadow-2xl animate-fade-in">
@@ -877,7 +947,6 @@
     function mergePostsLists(localList, cloudList) {
       const activeId = getActiveCapsuleId();
       const map = new Map();
-      // Cloud-Stände zuerst, damit Reactions & Notizen aus der Cloud aktuell ankommen
       cloudList.forEach(p => {
         if (!p || !p.id) return;
         const capId = p.capsuleId || 'default-kreis';
@@ -977,6 +1046,64 @@
     let audioCtx = null;
     let crackleNode = null;
     let crackleGain = null;
+
+    // =========================================================================
+    // 2. APP-ICON & FALLBACK-ARTWORK
+    // =========================================================================
+    function generateArtworkFallback(accentColor) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 200;
+      canvas.height = 200;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#1b1a18';
+      ctx.fillRect(0, 0, 200, 200);
+      ctx.fillStyle = accentColor || '#e05a47';
+      ctx.fillRect(0, 0, 200, 18);
+      ctx.beginPath();
+      ctx.arc(100, 108, 58, 0, Math.PI * 2);
+      ctx.fillStyle = '#0c0c0b';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(100, 108, 22, 0, Math.PI * 2);
+      ctx.fillStyle = accentColor || '#e5a93c';
+      ctx.fill();
+      return canvas.toDataURL('image/png');
+    }
+
+    function initializeAppIcon() {
+      const iconCanvas = document.createElement('canvas');
+      iconCanvas.width = 256;
+      iconCanvas.height = 256;
+      const ctx = iconCanvas.getContext('2d');
+
+      ctx.fillStyle = '#141412';
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.fillStyle = '#e05a47';
+      ctx.fillRect(0, 0, 86, 14);
+      ctx.fillStyle = '#e5a93c';
+      ctx.fillRect(86, 0, 84, 14);
+      ctx.fillStyle = '#4ea898';
+      ctx.fillRect(170, 0, 86, 14);
+
+      ctx.strokeStyle = '#f2ede4';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(36, 62, 184, 126);
+
+      ctx.beginPath();
+      ctx.arc(88, 125, 22, 0, Math.PI * 2);
+      ctx.arc(168, 125, 22, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#e5a93c';
+      ctx.font = '700 22px "IBM Plex Mono", monospace';
+      ctx.fillText('C-60', 100, 222);
+
+      const iconUrl = iconCanvas.toDataURL('image/png');
+      const touchIcon = document.getElementById('apple-touch-icon-link');
+      const previewIcon = document.getElementById('app-icon-preview');
+      if (touchIcon) touchIcon.href = iconUrl;
+      if (previewIcon) previewIcon.src = iconUrl;
+    }
 
     // =========================================================================
     // 3. LOCALSTORAGE, KAPSELN, FREUNDE & GERÄTE-EXPORT / IMPORT
@@ -1227,9 +1354,7 @@
     }
 
     function updateFriendsCountBadges() {
-      const hdr = document.getElementById('header-friends-count');
       const mod = document.getElementById('modal-friends-count');
-      if (hdr) hdr.textContent = `${friends.length} FRD`;
       if (mod) mod.textContent = String(friends.length);
     }
 
