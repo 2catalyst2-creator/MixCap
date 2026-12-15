@@ -683,15 +683,18 @@
           <div id="friends-list-container" class="space-y-1.5 max-h-32 overflow-y-auto no-scrollbar"></div>
         </div>
 
-        <!-- CLOUD-SYNC SLOT (VORBEREITET FÜR SUPABASE) -->
-        <div class="p-3 rounded-xl bg-deck-shell border border-deck-border space-y-1.5">
-          <div class="flex items-center justify-between">
+        <!-- CLOUD-SYNC DIAGNOSE -->
+        <div class="p-3 rounded-xl bg-deck-shell border border-deck-border space-y-2">
+          <div class="flex items-center justify-between gap-2">
             <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-deck-paper">Gemeinsamer Kreis-Sync</span>
-            <span id="cloud-mode-badge" class="px-1.5 py-0.5 rounded bg-deck-elevated border border-deck-border font-mono text-[9px] text-deck-muted">LOKAL</span>
+            <span id="cloud-mode-badge" class="px-1.5 py-0.5 rounded bg-deck-elevated border border-deck-border font-mono text-[9px] text-deck-muted">PRÜFE...</span>
           </div>
-          <p id="cloud-mode-desc" class="text-[10px] text-deck-muted leading-relaxed">
-            Läuft aktuell lokal im Browser. Kann direkt mit einer gemeinsamen Cloud-Datenbank (Supabase) verbunden werden.
+          <p id="cloud-mode-desc" class="text-[10px] text-deck-muted leading-relaxed break-words">
+            Prüfe Verbindung zur Datenbank...
           </p>
+          <button type="button" onclick="manualCloudResync()" class="w-full py-2 px-2.5 rounded-lg bg-deck-elevated hover:bg-deck-border text-deck-paper font-mono text-[10px] font-bold uppercase border border-deck-hairline active:scale-95 transition">
+            Jetzt mit Cloud abgleichen
+          </button>
         </div>
 
         <!-- GERÄTE-WECHSEL / KAPSEL-DATEI EXPORT & IMPORT -->
@@ -730,7 +733,7 @@
 
   <script>
     // =========================================================================
-    // 0. CLOUD-SYNC SLOT (VORBEREITET FÜR SUPABASE)
+    // 0. CLOUD-SYNC SLOT (SUPABASE) + DIAGNOSE
     // =========================================================================
     const CLOUD_SYNC_CONFIG = {
       enabled: true,
@@ -739,19 +742,46 @@
       tableName: 'mixtape_posts'
     };
 
+    let cloudDiagnosticStatus = 'INIT';
+    let cloudDiagnosticDetail = 'Noch nicht synchronisiert';
+
+    function getSupabaseHeaders(extra = {}) {
+      return {
+        apikey: CLOUD_SYNC_CONFIG.supabaseAnonKey,
+        Authorization: `Bearer ${CLOUD_SYNC_CONFIG.supabaseAnonKey}`,
+        ...extra
+      };
+    }
+
     async function cloudPullPosts() {
       if (!CLOUD_SYNC_CONFIG.enabled || !CLOUD_SYNC_CONFIG.supabaseUrl || !CLOUD_SYNC_CONFIG.supabaseAnonKey) {
+        cloudDiagnosticStatus = 'AUS';
+        cloudDiagnosticDetail = 'Cloud-Sync deaktiviert.';
+        updateCloudBadgeUI();
         return null;
       }
+
       const endpoint = `${CLOUD_SYNC_CONFIG.supabaseUrl}/rest/v1/${CLOUD_SYNC_CONFIG.tableName}?select=*&order=created_at.desc`;
-      const res = await fetch(endpoint, {
-        headers: {
-          apikey: CLOUD_SYNC_CONFIG.supabaseAnonKey,
-          Authorization: `Bearer ${CLOUD_SYNC_CONFIG.supabaseAnonKey}`
+      try {
+        const res = await fetch(endpoint, { headers: getSupabaseHeaders() });
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          cloudDiagnosticStatus = `ERR ${res.status}`;
+          cloudDiagnosticDetail = errText.slice(0, 110) || `HTTP ${res.status} beim Laden`;
+          updateCloudBadgeUI();
+          return null;
         }
-      });
-      if (!res.ok) throw new Error('Cloud pull failed');
-      return await res.json();
+        const rows = await res.json();
+        cloudDiagnosticStatus = 'LIVE OK';
+        cloudDiagnosticDetail = `${Array.isArray(rows) ? rows.length : 0} Einträge in Cloud gefunden.`;
+        updateCloudBadgeUI();
+        return Array.isArray(rows) ? rows : [];
+      } catch (e) {
+        cloudDiagnosticStatus = 'NETZ-ERR';
+        cloudDiagnosticDetail = e && e.message ? e.message : 'Netzwerkfehler bei Cloud-Abruf';
+        updateCloudBadgeUI();
+        return null;
+      }
     }
 
     async function cloudPushPost(postObj) {
@@ -759,17 +789,65 @@
         return false;
       }
       const endpoint = `${CLOUD_SYNC_CONFIG.supabaseUrl}/rest/v1/${CLOUD_SYNC_CONFIG.tableName}`;
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          apikey: CLOUD_SYNC_CONFIG.supabaseAnonKey,
-          Authorization: `Bearer ${CLOUD_SYNC_CONFIG.supabaseAnonKey}`,
-          Prefer: 'return=minimal'
-        },
-        body: JSON.stringify({ payload: postObj })
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: getSupabaseHeaders({
+            'Content-Type': 'application/json',
+            Prefer: 'return=minimal'
+          }),
+          body: JSON.stringify({ payload: postObj })
+        });
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          cloudDiagnosticStatus = `PUSH ${res.status}`;
+          cloudDiagnosticDetail = errText.slice(0, 110) || `HTTP ${res.status} beim Speichern`;
+          updateCloudBadgeUI();
+          showToast(`Cloud-Fehler ${res.status}`);
+          return false;
+        }
+        cloudDiagnosticStatus = 'LIVE OK';
+        cloudDiagnosticDetail = 'Drop erfolgreich in Cloud gespeichert.';
+        updateCloudBadgeUI();
+        return true;
+      } catch (e) {
+        cloudDiagnosticStatus = 'NETZ-ERR';
+        cloudDiagnosticDetail = e && e.message ? e.message : 'Netzwerkfehler beim Posten';
+        updateCloudBadgeUI();
+        return false;
+      }
+    }
+
+    function mergePostsLists(localList, cloudList) {
+      const map = new Map();
+      [...cloudList, ...localList].forEach(p => {
+        if (!p || !p.id) return;
+        if (!map.has(p.id)) {
+          map.set(p.id, p);
+        }
       });
-      return res.ok;
+      return Array.from(map.values()).sort((a, b) => {
+        const numA = parseInt(String(a.id).replace(/\D+/g, ''), 10) || 0;
+        const numB = parseInt(String(b.id).replace(/\D+/g, ''), 10) || 0;
+        return numB - numA;
+      });
+    }
+
+    async function manualCloudResync() {
+      playTapeClickSound('press');
+      showToast('Gleiche mit Cloud ab...');
+      const rows = await cloudPullPosts();
+      if (Array.isArray(rows)) {
+        const cloudPosts = rows.map(r => r.payload || r).filter(p => p && p.id);
+        posts = mergePostsLists(posts, cloudPosts);
+        savePostsToStorage();
+        await rebuildMixtapeColorPalette();
+        updateGiveToGetUI();
+        renderAllViews();
+        showToast(`${posts.length} Drops synchronisiert`);
+      } else {
+        showToast('Cloud-Sync fehlgeschlagen – Status prüfen');
+      }
     }
 
     function updateCloudBadgeUI() {
@@ -778,16 +856,15 @@
       const dot = document.getElementById('cloud-status-dot');
       if (!badge || !desc || !dot) return;
 
-      if (CLOUD_SYNC_CONFIG.enabled && CLOUD_SYNC_CONFIG.supabaseUrl) {
-        badge.textContent = 'LIVE CLOUD';
+      badge.textContent = cloudDiagnosticStatus;
+      desc.textContent = cloudDiagnosticDetail;
+
+      if (cloudDiagnosticStatus === 'LIVE OK') {
         badge.className = 'px-1.5 py-0.5 rounded bg-deck-teal/20 border border-deck-teal/50 font-mono text-[9px] text-deck-teal';
-        desc.textContent = 'Verbunden mit gemeinsamer Cloud-Datenbank für alle Freunde.';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-deck-mustard animate-pulse';
-      } else {
-        badge.textContent = 'LOKAL';
-        badge.className = 'px-1.5 py-0.5 rounded bg-deck-elevated border border-deck-border font-mono text-[9px] text-deck-muted';
-        desc.textContent = 'Läuft aktuell lokal im Browser. Kann direkt mit einer gemeinsamen Cloud-Datenbank (Supabase) verbunden werden.';
         dot.className = 'w-1.5 h-1.5 rounded-full bg-deck-teal';
+      } else {
+        badge.className = 'px-1.5 py-0.5 rounded bg-deck-coral/20 border border-deck-coral/50 font-mono text-[9px] text-deck-coral';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-deck-coral animate-pulse';
       }
     }
 
@@ -910,12 +987,10 @@
         }
 
         const cloudRows = await cloudPullPosts();
-        if (Array.isArray(cloudRows) && cloudRows.length > 0) {
+        if (Array.isArray(cloudRows)) {
           const cloudPosts = cloudRows.map(r => r.payload || r).filter(p => p && p.id);
-          if (cloudPosts.length > 0) {
-            posts = cloudPosts;
-            savePostsToStorage();
-          }
+          posts = mergePostsLists(posts, cloudPosts);
+          savePostsToStorage();
         }
       } catch (e) {}
 
@@ -1028,12 +1103,7 @@
         const data = JSON.parse(text);
 
         if (Array.isArray(data.posts)) {
-          const existingIds = new Set(posts.map(p => p.id));
-          const mergedPosts = [...posts];
-          data.posts.forEach(p => {
-            if (!existingIds.has(p.id)) mergedPosts.push(p);
-          });
-          posts = mergedPosts;
+          posts = mergePostsLists(posts, data.posts);
           savePostsToStorage();
         }
 
@@ -1984,7 +2054,7 @@
       reader.onload = function(e) {
         const img = new Image();
         img.onload = function() {
-          const maxDim = 720;
+          const maxDim = 640;
           let width = img.width;
           let height = img.height;
           if (width > height && width > maxDim) {
@@ -2001,7 +2071,7 @@
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, width, height);
 
-          rawUploadedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          rawUploadedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
           draftFilterMode = 'clean';
           draftPhotoDataUrl = rawUploadedDataUrl;
           syncFilterButtonsUI('clean');
@@ -2073,7 +2143,7 @@
           ctx.fillRect(0, 0, canvas.width, canvas.height);
         }
 
-        draftPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.84);
+        draftPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.78);
         document.getElementById('photo-preview-img').src = draftPhotoDataUrl;
       };
       img.src = rawUploadedDataUrl;
@@ -2146,7 +2216,7 @@
 
       posts.unshift(newPost);
       savePostsToStorage();
-      cloudPushPost(newPost).catch(() => {});
+      await cloudPushPost(newPost);
 
       rawUploadedDataUrl = '';
       draftPhotoDataUrl = '';
