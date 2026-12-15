@@ -238,12 +238,16 @@
         </div>
 
         <!-- Freunde, Profil & Geräte-Sync -->
-        <button type="button" onclick="openProfileModal()" class="px-3 py-2 rounded-lg bg-deck-card hover:bg-deck-elevated active:scale-95 border border-deck-border font-mono text-[11px] text-deck-paper transition flex items-center gap-1.5 shrink-0">
-          <span id="cloud-status-dot" class="w-1.5 h-1.5 rounded-full bg-deck-teal"></span>
-          <span id="header-user-badge">@DU</span>
-          <span class="text-deck-muted">•</span>
-          <span id="header-friends-count" class="text-deck-mustard">0 FRD</span>
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="openCapsuleOverview()" title="Kapseln wechseln oder Code teilen" class="px-2.5 py-2 rounded-lg bg-deck-elevated hover:bg-deck-border active:scale-95 border border-deck-hairline font-mono text-[10px] text-deck-mustard transition flex items-center gap-1 shrink-0">
+            <span>⇄</span>
+            <span id="header-capsule-code" class="max-w-[78px] truncate">KAPSEL</span>
+          </button>
+          <button type="button" onclick="openProfileModal()" class="px-2.5 py-2 rounded-lg bg-deck-card hover:bg-deck-elevated active:scale-95 border border-deck-border font-mono text-[11px] text-deck-paper transition flex items-center gap-1.5 shrink-0">
+            <span id="cloud-status-dot" class="w-1.5 h-1.5 rounded-full bg-deck-teal"></span>
+            <span id="header-user-badge">@DU</span>
+          </button>
+        </div>
       </div>
 
       <!-- GIVE-TO-GET STATUS-ANZEIGE -->
@@ -647,76 +651,76 @@
         </div>
 
         <!-- EIGENES PROFIL -->
-        <div class="p-3 rounded-xl bg-deck-shell border border-deck-border flex items-center gap-3">
-          <img id="app-icon-preview" src="" alt="App Icon" class="w-12 h-12 rounded-2xl border border-white/15 shrink-0 shadow-lg" />
-          <div class="flex-1 min-w-0 space-y-1.5">
-            <label for="user-handle-input" class="block text-[10px] font-mono uppercase text-deck-muted">Dein Name im Feed</label>
-            <div class="flex gap-1.5">
-              <input id="user-handle-input" type="text" maxlength="16" placeholder="Du" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-deck-card border border-deck-hairline text-xs font-bold text-deck-paper focus:outline-none focus:border-deck-paper" />
-              <button type="button" onclick="saveUserProfileHandle()" class="px-3 py-1.5 rounded-lg bg-deck-paper text-deck-bg font-mono text-[10px] font-bold shrink-0 active:scale-95 transition">
-                OK
-              </button>
-            </div>
+    <!-- MODAL 3: KAPSEL-ÜBERSICHT, ERSTELLEN & PER CODE EINLADEN -->
+    <div id="capsule-overview-modal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+      <div class="w-full max-w-[390px] max-h-[90vh] overflow-y-auto no-scrollbar rounded-2xl bg-deck-card border border-deck-hairline p-4 space-y-4 shadow-2xl animate-fade-in">
+        <div class="flex items-center justify-between border-b border-deck-border pb-2.5">
+          <div>
+            <span class="text-[9px] font-mono uppercase tracking-widest text-deck-mustard">DEINE KREISE</span>
+            <h3 class="text-sm font-mono font-bold uppercase tracking-wider text-deck-paper">Kapsel-Übersicht</h3>
+          </div>
+          <button type="button" onclick="closeCapsuleOverview()" class="w-8 h-8 rounded-lg bg-deck-elevated text-deck-muted hover:text-white flex items-center justify-center">✕</button>
+        </div>
+
+        <!-- AKTIVE KAPSEL + EINLADUNGS-CODE TEILEN -->
+        <div id="active-capsule-invite-box" class="p-3 rounded-xl bg-deck-shell border border-deck-teal/50 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-mono uppercase text-deck-teal font-bold">Aktive Kapsel</span>
+            <span id="active-capsule-code-badge" class="px-2 py-0.5 rounded bg-deck-elevated border border-deck-hairline font-mono text-[10px] text-deck-mustard select-all">CODE</span>
+          </div>
+          <p id="active-capsule-name-display" class="text-sm font-bold text-deck-paper truncate">Mein Kreis</p>
+          <p class="text-[10px] text-deck-muted leading-relaxed">
+            Teile den <strong>Einladungs-Code</strong> oder <strong>Link</strong> mit Freunden, damit sie derselben Kapsel beitreten können:
+          </p>
+          <div class="grid grid-cols-2 gap-1.5 pt-1">
+            <button type="button" onclick="copyActiveCapsuleCode()" class="py-2 px-2 rounded-lg bg-deck-paper text-deck-bg font-mono text-[10px] font-bold uppercase active:scale-95 transition">
+              Code kopieren
+            </button>
+            <button type="button" onclick="shareActiveCapsuleInvite()" class="py-2 px-2 rounded-lg bg-deck-elevated hover:bg-deck-border text-deck-paper font-mono text-[10px] font-bold uppercase border border-deck-hairline active:scale-95 transition">
+              Einladung teilen
+            </button>
           </div>
         </div>
 
-        <!-- ECHTE FREUNDE HINZUFÜGEN -->
-        <div class="p-3 rounded-xl bg-deck-shell border border-deck-border space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-deck-mustard">Freunde im Kreis</span>
-            <span id="modal-friends-count" class="text-[10px] font-mono text-deck-muted">0</span>
-          </div>
+        <!-- ALLE KAPSELN -->
+        <div class="space-y-2">
+          <span class="block text-[10px] font-mono uppercase tracking-wider text-deck-muted">Gespeicherte Kapseln</span>
+          <div id="capsules-list-container" class="space-y-2 max-h-44 overflow-y-auto no-scrollbar"></div>
+        </div>
 
-          <form onsubmit="addFriendToCircle(event)" class="flex gap-1.5">
+        <!-- NEUE KAPSEL ERSTELLEN -->
+        <form onsubmit="createNewCapsule(event)" class="p-3 rounded-xl bg-deck-shell border border-deck-border space-y-2">
+          <span class="block text-[10px] font-mono font-bold uppercase tracking-wider text-deck-paper">+ Neue Kapsel anlegen</span>
+          <div class="flex gap-1.5">
             <input
-              id="new-friend-name-input"
+              id="new-capsule-name-input"
               type="text"
-              maxlength="18"
-              placeholder="Name oder @Handle..."
+              maxlength="24"
+              placeholder="z. B. WG-Sommer, Roadtrip, Crew..."
               class="flex-1 min-w-0 px-2.5 py-2 rounded-lg bg-deck-card border border-deck-hairline text-xs text-deck-paper placeholder-deck-muted focus:outline-none focus:border-deck-paper"
             />
-            <button type="submit" class="px-3 py-2 rounded-lg bg-deck-elevated hover:bg-deck-border text-deck-paper font-mono text-[10px] font-bold border border-deck-hairline shrink-0 active:scale-95 transition">
-              + ADD
+            <button type="submit" class="px-3 py-2 rounded-lg bg-deck-paper text-deck-bg font-mono text-[10px] font-bold uppercase shrink-0 active:scale-95 transition">
+              Erstellen
             </button>
-          </form>
-
-          <div id="friends-list-container" class="space-y-1.5 max-h-32 overflow-y-auto no-scrollbar"></div>
-        </div>
-
-        <!-- CLOUD-SYNC DIAGNOSE -->
-        <div class="p-3 rounded-xl bg-deck-shell border border-deck-border space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-deck-paper">Gemeinsamer Kreis-Sync</span>
-            <span id="cloud-mode-badge" class="px-1.5 py-0.5 rounded bg-deck-elevated border border-deck-border font-mono text-[9px] text-deck-muted">PRÜFE...</span>
           </div>
-          <p id="cloud-mode-desc" class="text-[10px] text-deck-muted leading-relaxed break-words">
-            Prüfe Verbindung zur Datenbank...
-          </p>
-          <button type="button" onclick="manualCloudResync()" class="w-full py-2 px-2.5 rounded-lg bg-deck-elevated hover:bg-deck-border text-deck-paper font-mono text-[10px] font-bold uppercase border border-deck-hairline active:scale-95 transition">
-            Jetzt mit Cloud abgleichen
-          </button>
-        </div>
+        </form>
 
-        <!-- GERÄTE-WECHSEL / KAPSEL-DATEI EXPORT & IMPORT -->
-        <div class="p-3 rounded-xl bg-deck-shell border border-deck-border space-y-2">
-          <span class="block text-[10px] font-mono font-bold uppercase tracking-wider text-deck-teal">Auf anderem Gerät öffnen (Kapsel-Datei)</span>
-          <p class="text-[10px] text-deck-muted leading-relaxed">
-            Speichere deine Drops, Freunde und Fotos als <strong>.json-Kapsel</strong> und lade sie auf deinem anderen Gerät wieder ein.
-          </p>
-          <div class="grid grid-cols-2 gap-2 pt-1">
-            <button type="button" onclick="exportCapsuleJson()" class="py-2.5 px-2.5 rounded-lg bg-deck-paper text-deck-bg font-mono text-[10px] font-bold uppercase active:scale-95 transition">
-              Kapsel exportieren
+        <!-- PER CODE EINER KAPSEL BEITRETEN -->
+        <form onsubmit="joinCapsuleByCode(event)" class="p-3 rounded-xl bg-deck-shell border border-deck-border space-y-2">
+          <span class="block text-[10px] font-mono font-bold uppercase tracking-wider text-deck-mustard">Mit Code beitreten</span>
+          <div class="flex gap-1.5">
+            <input
+              id="join-capsule-code-input"
+              type="text"
+              maxlength="32"
+              placeholder="Einladungs-Code eingeben..."
+              class="flex-1 min-w-0 px-2.5 py-2 rounded-lg bg-deck-card border border-deck-hairline font-mono text-xs text-deck-paper placeholder-deck-muted uppercase focus:outline-none focus:border-deck-paper"
+            />
+            <button type="submit" class="px-3 py-2 rounded-lg bg-deck-elevated hover:bg-deck-border text-deck-paper font-mono text-[10px] font-bold uppercase border border-deck-hairline shrink-0 active:scale-95 transition">
+              Beitreten
             </button>
-            <label class="py-2.5 px-2.5 rounded-lg bg-deck-elevated hover:bg-deck-border text-deck-paper font-mono text-[10px] font-bold uppercase border border-deck-hairline text-center cursor-pointer active:scale-95 transition">
-              Kapsel laden
-              <input type="file" accept=".json,application/json" class="hidden" onchange="importCapsuleJson(event)" />
-            </label>
           </div>
-        </div>
-
-        <button type="button" onclick="closeProfileModal()" class="w-full py-2.5 px-4 rounded-xl bg-deck-elevated text-deck-paper font-mono text-xs border border-deck-border">
-          Schließen
-        </button>
+        </form>
       </div>
     </div>
 
@@ -761,6 +765,7 @@
         return null;
       }
 
+      const activeId = getActiveCapsuleId();
       const endpoint = `${CLOUD_SYNC_CONFIG.supabaseUrl}/rest/v1/${CLOUD_SYNC_CONFIG.tableName}?select=*&order=created_at.desc`;
       try {
         const res = await fetch(endpoint, {
@@ -775,10 +780,15 @@
           return null;
         }
         const rows = await res.json();
+        const filteredRows = (Array.isArray(rows) ? rows : []).filter(r => {
+          const p = r.payload || r;
+          const postCapId = p && p.capsuleId ? p.capsuleId : 'default-kreis';
+          return postCapId === activeId;
+        });
         cloudDiagnosticStatus = 'LIVE OK';
-        cloudDiagnosticDetail = `${Array.isArray(rows) ? rows.length : 0} Einträge in Cloud gefunden.`;
+        cloudDiagnosticDetail = `${filteredRows.length} Einträge in Kapsel ${activeId}.`;
         updateCloudBadgeUI();
-        return Array.isArray(rows) ? rows : [];
+        return filteredRows;
       } catch (e) {
         cloudDiagnosticStatus = 'NETZ-ERR';
         cloudDiagnosticDetail = e && e.message ? e.message : 'Netzwerkfehler bei Cloud-Abruf';
@@ -791,6 +801,10 @@
       if (!CLOUD_SYNC_CONFIG.enabled || !CLOUD_SYNC_CONFIG.supabaseUrl || !CLOUD_SYNC_CONFIG.supabaseAnonKey) {
         return false;
       }
+      const payloadToSend = {
+        ...postObj,
+        capsuleId: postObj.capsuleId || getActiveCapsuleId()
+      };
       const endpoint = `${CLOUD_SYNC_CONFIG.supabaseUrl}/rest/v1/${CLOUD_SYNC_CONFIG.tableName}`;
       try {
         const res = await fetch(endpoint, {
@@ -799,7 +813,7 @@
             'Content-Type': 'application/json',
             Prefer: 'return=minimal'
           }),
-          body: JSON.stringify({ payload: postObj })
+          body: JSON.stringify({ payload: payloadToSend })
         });
         if (!res.ok) {
           const errText = await res.text().catch(() => '');
@@ -810,7 +824,7 @@
           return false;
         }
         cloudDiagnosticStatus = 'LIVE OK';
-        cloudDiagnosticDetail = 'Drop erfolgreich in Cloud gespeichert.';
+        cloudDiagnosticDetail = 'Drop erfolgreich in Kapsel-Cloud gespeichert.';
         updateCloudBadgeUI();
         return true;
       } catch (e) {
@@ -821,12 +835,61 @@
       }
     }
 
+    async function cloudUpdatePost(postObj) {
+      if (!CLOUD_SYNC_CONFIG.enabled || !CLOUD_SYNC_CONFIG.supabaseUrl || !CLOUD_SYNC_CONFIG.supabaseAnonKey) {
+        return false;
+      }
+      if (!postObj || !postObj.id) return false;
+
+      const payloadToSend = {
+        ...postObj,
+        capsuleId: postObj.capsuleId || getActiveCapsuleId()
+      };
+      const filterUrl = `${CLOUD_SYNC_CONFIG.supabaseUrl}/rest/v1/${CLOUD_SYNC_CONFIG.tableName}?payload->>id=eq.${encodeURIComponent(postObj.id)}`;
+      try {
+        const res = await fetch(filterUrl, {
+          method: 'PATCH',
+          headers: getSupabaseHeaders({
+            'Content-Type': 'application/json',
+            Prefer: 'return=minimal'
+          }),
+          body: JSON.stringify({ payload: payloadToSend })
+        });
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          cloudDiagnosticStatus = `UPD ${res.status}`;
+          cloudDiagnosticDetail = errText.slice(0, 110) || `HTTP ${res.status} bei Notiz/Reaktion`;
+          updateCloudBadgeUI();
+          return false;
+        }
+        cloudDiagnosticStatus = 'LIVE OK';
+        cloudDiagnosticDetail = 'Notiz/Reaktion in Cloud aktualisiert.';
+        updateCloudBadgeUI();
+        return true;
+      } catch (e) {
+        cloudDiagnosticStatus = 'NETZ-ERR';
+        cloudDiagnosticDetail = e && e.message ? e.message : 'Netzwerkfehler bei Update';
+        updateCloudBadgeUI();
+        return false;
+      }
+    }
+
     function mergePostsLists(localList, cloudList) {
+      const activeId = getActiveCapsuleId();
       const map = new Map();
-      [...cloudList, ...localList].forEach(p => {
+      // Cloud-Stände zuerst, damit Reactions & Notizen aus der Cloud aktuell ankommen
+      cloudList.forEach(p => {
         if (!p || !p.id) return;
-        if (!map.has(p.id)) {
-          map.set(p.id, p);
+        const capId = p.capsuleId || 'default-kreis';
+        if (capId === activeId) {
+          map.set(p.id, { ...p, capsuleId: capId });
+        }
+      });
+      localList.forEach(p => {
+        if (!p || !p.id) return;
+        const capId = p.capsuleId || 'default-kreis';
+        if (capId === activeId && !map.has(p.id)) {
+          map.set(p.id, { ...p, capsuleId: capId });
         }
       });
       return Array.from(map.values()).sort((a, b) => {
@@ -838,7 +901,7 @@
 
     async function manualCloudResync() {
       playTapeClickSound('press');
-      showToast('Gleiche mit Cloud ab...');
+      showToast('Gleiche mit Kapsel-Cloud ab...');
       const rows = await cloudPullPosts();
       if (Array.isArray(rows)) {
         const cloudPosts = rows.map(r => r.payload || r).filter(p => p && p.id);
@@ -874,10 +937,14 @@
     // =========================================================================
     // 1. KONSTANTEN & APP-STATE (OHNE FAKE-DATEN)
     // =========================================================================
-    const STORAGE_KEY_POSTS   = 'mixtape_kapsel_live_posts_v1';
-    const STORAGE_KEY_USER    = 'mixtape_kapsel_live_user_v1';
-    const STORAGE_KEY_FRIENDS = 'mixtape_kapsel_live_friends_v1';
+    const STORAGE_KEY_POSTS     = 'mixtape_kapsel_live_posts_v1';
+    const STORAGE_KEY_USER      = 'mixtape_kapsel_live_user_v1';
+    const STORAGE_KEY_FRIENDS   = 'mixtape_kapsel_live_friends_v1';
+    const STORAGE_KEY_CAPSULES  = 'mixtape_kapsel_capsules_list_v1';
+    const STORAGE_KEY_ACTIVE_CP = 'mixtape_kapsel_active_capsule_v1';
 
+    let capsules = [];
+    let activeCapsuleId = 'default-kreis';
     let posts = [];
     let friends = [];
     let currentTab = 'feed';
@@ -912,70 +979,209 @@
     let crackleGain = null;
 
     // =========================================================================
-    // 2. APP-ICON & FALLBACK-ARTWORK
+    // 3. LOCALSTORAGE, KAPSELN, FREUNDE & GERÄTE-EXPORT / IMPORT
     // =========================================================================
-    function generateArtworkFallback(accentColor) {
-      const canvas = document.createElement('canvas');
-      canvas.width = 200;
-      canvas.height = 200;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#1b1a18';
-      ctx.fillRect(0, 0, 200, 200);
-      ctx.fillStyle = accentColor || '#e05a47';
-      ctx.fillRect(0, 0, 200, 18);
-      ctx.beginPath();
-      ctx.arc(100, 108, 58, 0, Math.PI * 2);
-      ctx.fillStyle = '#0c0c0b';
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(100, 108, 22, 0, Math.PI * 2);
-      ctx.fillStyle = accentColor || '#e5a93c';
-      ctx.fill();
-      return canvas.toDataURL('image/png');
+    function getActiveCapsuleId() {
+      return activeCapsuleId || 'default-kreis';
     }
 
-    function initializeAppIcon() {
-      const iconCanvas = document.createElement('canvas');
-      iconCanvas.width = 256;
-      iconCanvas.height = 256;
-      const ctx = iconCanvas.getContext('2d');
-
-      ctx.fillStyle = '#141412';
-      ctx.fillRect(0, 0, 256, 256);
-      ctx.fillStyle = '#e05a47';
-      ctx.fillRect(0, 0, 86, 14);
-      ctx.fillStyle = '#e5a93c';
-      ctx.fillRect(86, 0, 84, 14);
-      ctx.fillStyle = '#4ea898';
-      ctx.fillRect(170, 0, 86, 14);
-
-      ctx.strokeStyle = '#f2ede4';
-      ctx.lineWidth = 10;
-      ctx.strokeRect(36, 62, 184, 126);
-
-      ctx.beginPath();
-      ctx.arc(88, 125, 22, 0, Math.PI * 2);
-      ctx.arc(168, 125, 22, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.fillStyle = '#e5a93c';
-      ctx.font = '700 22px "IBM Plex Mono", monospace';
-      ctx.fillText('C-60', 100, 222);
-
-      const iconUrl = iconCanvas.toDataURL('image/png');
-      const touchIcon = document.getElementById('apple-touch-icon-link');
-      const previewIcon = document.getElementById('app-icon-preview');
-      if (touchIcon) touchIcon.href = iconUrl;
-      if (previewIcon) previewIcon.src = iconUrl;
+    function generateInviteCode(name = 'KREIS') {
+      const prefix = String(name || 'KREIS')
+        .toUpperCase()
+        .replace(/[^A-Z0-9]+/g, '')
+        .slice(0, 5) || 'KAPS';
+      const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
+      return `${prefix}-${rand}`;
     }
 
-    // =========================================================================
-    // 3. LOCALSTORAGE, FREUNDE & GERÄTE-EXPORT / IMPORT
-    // =========================================================================
+    function ensureDefaultCapsule() {
+      if (!Array.isArray(capsules) || capsules.length === 0) {
+        capsules = [
+          { id: 'default-kreis', name: 'Haupt-Kapsel', code: 'KREIS-01' }
+        ];
+      }
+      if (!capsules.some(c => c.id === activeCapsuleId)) {
+        activeCapsuleId = capsules[0].id;
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY_CAPSULES, JSON.stringify(capsules));
+        localStorage.setItem(STORAGE_KEY_ACTIVE_CP, activeCapsuleId);
+      } catch (e) {}
+      updateHeaderCapsuleBadge();
+    }
+
+    function updateHeaderCapsuleBadge() {
+      const cap = capsules.find(c => c.id === activeCapsuleId);
+      const badge = document.getElementById('header-capsule-code');
+      if (badge && cap) {
+        badge.textContent = cap.name.toUpperCase();
+      }
+    }
+
+    function openCapsuleOverview() {
+      playTapeClickSound('press');
+      ensureDefaultCapsule();
+      renderCapsuleOverviewModal();
+      document.getElementById('capsule-overview-modal').classList.remove('hidden');
+    }
+
+    function closeCapsuleOverview() {
+      document.getElementById('capsule-overview-modal').classList.add('hidden');
+    }
+
+    function renderCapsuleOverviewModal() {
+      const activeCap = capsules.find(c => c.id === activeCapsuleId) || capsules[0];
+      const nameEl = document.getElementById('active-capsule-name-display');
+      const codeEl = document.getElementById('active-capsule-code-badge');
+      const listEl = document.getElementById('capsules-list-container');
+
+      if (activeCap && nameEl && codeEl) {
+        nameEl.textContent = activeCap.name;
+        codeEl.textContent = activeCap.code || activeCap.id;
+      }
+
+      if (listEl) {
+        listEl.innerHTML = capsules.map(cap => {
+          const isCurrent = cap.id === activeCapsuleId;
+          return `
+            <div class="p-2.5 rounded-xl ${isCurrent ? 'bg-deck-elevated border border-deck-mustard/70' : 'bg-deck-shell border border-deck-border'} flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-deck-paper truncate">${escapeHtml(cap.name)}</p>
+                <p class="text-[10px] font-mono text-deck-muted truncate">CODE: ${escapeHtml(cap.code || cap.id)}</p>
+              </div>
+              <button type="button" onclick="selectCapsule('${escapeHtml(cap.id)}')" class="px-2.5 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase shrink-0 transition ${isCurrent ? 'bg-deck-mustard text-deck-bg' : 'bg-deck-card hover:bg-deck-border text-deck-paper border border-deck-hairline'}">
+                ${isCurrent ? 'AKTIV' : 'ÖFFNEN'}
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    async function selectCapsule(capsuleId) {
+      if (!capsuleId) return;
+      playTapeClickSound('flip');
+      activeCapsuleId = capsuleId;
+      localStorage.setItem(STORAGE_KEY_ACTIVE_CP, activeCapsuleId);
+      updateHeaderCapsuleBadge();
+      closeCapsuleOverview();
+
+      posts = [];
+      savePostsToStorage();
+      await manualCloudResync();
+    }
+
+    async function createNewCapsule(event) {
+      if (event) event.preventDefault();
+      const input = document.getElementById('new-capsule-name-input');
+      const name = (input.value || '').trim();
+      if (!name) {
+        showToast('Bitte Kapsel-Namen eingeben');
+        return;
+      }
+
+      const code = generateInviteCode(name);
+      const id = `cap_${code.toLowerCase()}`;
+      capsules.unshift({ id, name, code });
+      localStorage.setItem(STORAGE_KEY_CAPSULES, JSON.stringify(capsules));
+      input.value = '';
+      showToast(`Kapsel „${name}“ erstellt`);
+      await selectCapsule(id);
+    }
+
+    async function joinCapsuleByCode(event) {
+      if (event) event.preventDefault();
+      const input = document.getElementById('join-capsule-code-input');
+      const rawCode = (input.value || '').trim().toUpperCase();
+      if (!rawCode) {
+        showToast('Bitte Code eingeben');
+        return;
+      }
+
+      const id = `cap_${rawCode.toLowerCase()}`;
+      if (!capsules.some(c => c.id === id || (c.code && c.code.toUpperCase() === rawCode))) {
+        capsules.unshift({
+          id,
+          name: `Kreis ${rawCode}`,
+          code: rawCode
+        });
+        localStorage.setItem(STORAGE_KEY_CAPSULES, JSON.stringify(capsules));
+      }
+      input.value = '';
+      showToast(`Kapsel ${rawCode} beigetreten`);
+      await selectCapsule(id);
+    }
+
+    function getActiveInviteCode() {
+      const cap = capsules.find(c => c.id === activeCapsuleId);
+      return (cap && (cap.code || cap.id)) || activeCapsuleId;
+    }
+
+    function copyActiveCapsuleCode() {
+      const code = getActiveInviteCode();
+      const temp = document.createElement('textarea');
+      temp.value = code;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Code kopiert: ${code}`);
+      } catch (e) {
+        showToast(`Code: ${code}`);
+      }
+      document.body.removeChild(temp);
+    }
+
+    async function shareActiveCapsuleInvite() {
+      const cap = capsules.find(c => c.id === activeCapsuleId) || { name: 'Mixtape-Kapsel' };
+      const code = getActiveInviteCode();
+      const inviteUrl = `${window.location.origin}${window.location.pathname}?capsule=${encodeURIComponent(code)}`;
+      const msg = `Tritt meiner Mixtape-Kapsel „${cap.name}“ bei! Code: ${code} — Link: ${inviteUrl}`;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: `Mixtape-Kapsel: ${cap.name}`,
+            text: msg,
+            url: inviteUrl
+          });
+          return;
+        } catch (e) {}
+      }
+      copyActiveCapsuleCode();
+    }
+
+    function applyInviteCodeFromUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const paramCode = (params.get('capsule') || '').trim().toUpperCase();
+        if (!paramCode) return;
+        const id = `cap_${paramCode.toLowerCase()}`;
+        if (!capsules.some(c => c.id === id)) {
+          capsules.unshift({ id, name: `Kreis ${paramCode}`, code: paramCode });
+          localStorage.setItem(STORAGE_KEY_CAPSULES, JSON.stringify(capsules));
+        }
+        activeCapsuleId = id;
+        localStorage.setItem(STORAGE_KEY_ACTIVE_CP, activeCapsuleId);
+      } catch (e) {}
+    }
+
     async function loadStateFromStorage() {
       try {
         const savedUser = localStorage.getItem(STORAGE_KEY_USER);
         if (savedUser) userDisplayName = savedUser;
+
+        const savedCapsules = localStorage.getItem(STORAGE_KEY_CAPSULES);
+        if (savedCapsules) {
+          const parsedCaps = JSON.parse(savedCapsules);
+          if (Array.isArray(parsedCaps) && parsedCaps.length > 0) capsules = parsedCaps;
+        }
+
+        const savedActiveCp = localStorage.getItem(STORAGE_KEY_ACTIVE_CP);
+        if (savedActiveCp) activeCapsuleId = savedActiveCp;
+
+        applyInviteCodeFromUrl();
+        ensureDefaultCapsule();
 
         const savedFriends = localStorage.getItem(STORAGE_KEY_FRIENDS);
         if (savedFriends) {
@@ -986,7 +1192,9 @@
         const savedPosts = localStorage.getItem(STORAGE_KEY_POSTS);
         if (savedPosts) {
           const parsedPosts = JSON.parse(savedPosts);
-          if (Array.isArray(parsedPosts)) posts = parsedPosts;
+          if (Array.isArray(parsedPosts)) {
+            posts = parsedPosts.filter(p => (p.capsuleId || 'default-kreis') === getActiveCapsuleId());
+          }
         }
 
         const cloudRows = await cloudPullPosts();
@@ -998,6 +1206,7 @@
       } catch (e) {}
 
       updateHeaderUserBadge();
+      updateHeaderCapsuleBadge();
       updateFriendsCountBadges();
       updateCloudBadgeUI();
     }
@@ -2202,6 +2411,7 @@
 
       const newPost = {
         id: 'user_' + Date.now(),
+        capsuleId: getActiveCapsuleId(),
         dayKey: todayKey,
         author: userDisplayName,
         avatarInitial: userDisplayName.charAt(0).toUpperCase(),
@@ -2458,6 +2668,7 @@
 
       savePostsToStorage();
       renderFeed();
+      cloudUpdatePost(post);
 
       const updatedBtn = document.querySelector(`[data-stamp-btn="${postId}_${stampKey}"]`);
       if (updatedBtn) updatedBtn.classList.add('stamp-pop');
@@ -2506,7 +2717,8 @@
 
       savePostsToStorage();
       renderFeed();
-      showToast('Notiz angeheftet');
+      cloudUpdatePost(post);
+      showToast('Notiz angeheftet & gesynct');
     }
 
     function filterFeedByAuthor(author) {
