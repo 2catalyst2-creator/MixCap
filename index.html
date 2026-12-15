@@ -761,7 +761,7 @@
         return null;
       }
 
-      const endpoint = `${CLOUD_SYNC_CONFIG.supabaseUrl}/rest/v1/${CLOUD_SYNC_CONFIG.tableName}?select=*&order=created_at.desc`;
+      const endpoint = `${CLOUD_SYNC_CONFIG.supabaseUrl}/rest/v1/${CLOUD_SYNC_CONFIG.tableName}?select=*&order=created_at.desc&_ts=${Date.now()}`;
       try {
         const res = await fetch(endpoint, { headers: getSupabaseHeaders() });
         if (!res.ok) {
@@ -2216,7 +2216,15 @@
 
       posts.unshift(newPost);
       savePostsToStorage();
-      await cloudPushPost(newPost);
+      const pushed = await cloudPushPost(newPost);
+      if (pushed) {
+        const rows = await cloudPullPosts();
+        if (Array.isArray(rows)) {
+          const cloudPosts = rows.map(r => r.payload || r).filter(p => p && p.id);
+          posts = mergePostsLists(posts, cloudPosts);
+          savePostsToStorage();
+        }
+      }
 
       rawUploadedDataUrl = '';
       draftPhotoDataUrl = '';
@@ -2238,7 +2246,7 @@
       updateGiveToGetUI();
       renderAllViews();
       switchTab('feed');
-      showToast('Drop gepostet • Freigeschaltet');
+      showToast(pushed ? 'Drop in Cloud gespeichert' : 'Drop lokal gespeichert');
     }
 
     // =========================================================================
