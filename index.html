@@ -761,9 +761,12 @@
         return null;
       }
 
-      const endpoint = `${CLOUD_SYNC_CONFIG.supabaseUrl}/rest/v1/${CLOUD_SYNC_CONFIG.tableName}?select=*&order=created_at.desc&_ts=${Date.now()}`;
+      const endpoint = `${CLOUD_SYNC_CONFIG.supabaseUrl}/rest/v1/${CLOUD_SYNC_CONFIG.tableName}?select=*&order=created_at.desc`;
       try {
-        const res = await fetch(endpoint, { headers: getSupabaseHeaders() });
+        const res = await fetch(endpoint, {
+          cache: 'no-store',
+          headers: getSupabaseHeaders()
+        });
         if (!res.ok) {
           const errText = await res.text().catch(() => '');
           cloudDiagnosticStatus = `ERR ${res.status}`;
